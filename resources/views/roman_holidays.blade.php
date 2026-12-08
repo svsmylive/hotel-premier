@@ -6,15 +6,12 @@
     <title>Сауна «Римские каникулы» в Краснодаре. Бассейн, бильярд.</title>
     <meta name="description"
           content="Приватная зона, бассейн и купель, баня-сауна с возможностью увеличить влажность. Бильярдный стол, комната отдыха, своя парковка. Работаем круглосуточно">
-    <link rel="preconnect" href="https://fonts.googleapis.com"/>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
-        rel="stylesheet"
-    />
-    <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&display=swap"
-          rel="stylesheet"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+    {{-- Шрифты и Swiper лежат на своём сервере: внешние CDN у части провайдеров
+         открываются медленно, а без этих файлов страница не отрисовывается. --}}
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-cyrillic.woff2" crossorigin/>
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/playfair-display-cyrillic.woff2" crossorigin/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/fonts/fonts.css') }}"/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/vendor/swiper/swiper-bundle.min.css') }}"/>
     <link rel="stylesheet" href="/roman_holidays/assets/styles/variables.css"/>
     <link rel="stylesheet" href="/roman_holidays/assets/styles/shared.css"/>
     <link rel="stylesheet" href="/roman_holidays/assets/styles/index.css"/>
@@ -1640,7 +1637,7 @@
     <button class="modal-cookie__btn-ok btn-primary">Хорошо</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="{{ \App\Support\Assets::url('/assets/vendor/swiper/swiper-bundle.min.js') }}" defer></script>
 <script src="/roman_holidays/js/index.js?{{ time() }}" type="module"></script>
 
 <!-- calltouch -->

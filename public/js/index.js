@@ -1,3 +1,4 @@
+import './lazy-bg.js';
 import './ui.js';
 
 import './sections/header.js';
@@ -13,4 +14,4 @@ import './sections/footer.js';
 import './cookies.js';
 
 import './success-modal.js';
-import './promokod-modal.js';
+import './promo.js';

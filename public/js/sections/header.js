@@ -11,5 +11,5 @@ burgerMenuLink.forEach(item => item.addEventListener('click', toggleBurgerMenu))
 
 const logo = document.getElementsByClassName('logo-cont')[0];
 logo.addEventListener('click', e => {
-  document.body.scrollTop = 0;
+  window.scrollTo({ top: 0 });
 });

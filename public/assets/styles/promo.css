@@ -1,0 +1,371 @@
+/* Предложение скидки по промокоду: карточка, которая сворачивается в ярлык.
+   Разметка — resources/views/partials/promo.blade.php, логика — js/promo.js. */
+
+.promo {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  /* Ниже шапки, бургер-меню и затемнения модальных окон (100+): они должны
+     перекрывать промо, а не наоборот. */
+  z-index: 99;
+  display: grid;
+  justify-items: start;
+  align-items: end;
+  /* Сетка занимает место под карточку, даже когда та свёрнута, — пустая
+     область не должна перехватывать нажатия. */
+  pointer-events: none;
+  font-family: 'Jost', sans-serif;
+  color: #121212;
+}
+
+.promo[hidden] {
+  display: none;
+}
+
+/* Главная: низ экрана занят формой поиска, поэтому блок стоит под шапкой. */
+.promo_top {
+  left: auto;
+  bottom: auto;
+  top: 76px;
+  right: 20px;
+  justify-items: end;
+  align-items: start;
+}
+
+/* Ярлык и карточка лежат в одной ячейке и сменяют друг друга. */
+.promo__tab,
+.promo__card {
+  grid-area: 1 / 1;
+  pointer-events: auto;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0.3s;
+}
+
+/* ярлык */
+
+.promo__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px 8px 14px;
+  border: 1px solid #121212;
+  background-color: #121212;
+  color: #fdfcf9;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 22px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.promo__tab::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background-color: #d1411c;
+}
+
+.promo__tab:hover {
+  background-color: #fdfcf9;
+  color: #121212;
+}
+
+.promo__tab-value {
+  font-weight: 500;
+}
+
+.promo_open .promo__tab {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* карточка */
+
+.promo__card {
+  position: relative;
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  padding: 22px 20px 16px;
+  background-color: #fdfcf9;
+  border: 1px solid #d9d8d4;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+.promo_top .promo__card {
+  transform: translateY(-12px);
+}
+
+.promo_open .promo__card {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+.promo__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #adaaa9;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.promo__close:hover {
+  color: #121212;
+}
+
+.promo__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 20px;
+}
+
+.promo__value {
+  flex-shrink: 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 48px;
+  color: #d1411c;
+  white-space: nowrap;
+}
+
+.promo__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.promo__title {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.promo__subtitle {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 18px;
+  color: #535353;
+}
+
+/* промокод — кнопка целиком: нажатие копирует */
+
+.promo__code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 18px 0 0;
+  padding: 11px 14px 11px 16px;
+  border: 1px dashed #adaaa9;
+  background-color: #f4f2ed;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.promo__code:hover {
+  border-color: #121212;
+}
+
+.promo__code-value {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 26px;
+  letter-spacing: 0.16em;
+}
+
+.promo__code-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #535353;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.promo__code:hover .promo__code-action {
+  color: #121212;
+}
+
+.promo__code-icon {
+  flex-shrink: 0;
+}
+
+.promo__code-icon_done,
+.promo__code_copied .promo__code-icon_copy {
+  display: none;
+}
+
+.promo__code_copied .promo__code-icon_done {
+  display: block;
+}
+
+.promo__code_copied,
+.promo__code_copied:hover {
+  border-style: solid;
+  border-color: #2f7a45;
+}
+
+.promo__code_copied .promo__code-action,
+.promo__code_copied:hover .promo__code-action {
+  color: #2f7a45;
+}
+
+.promo__cta {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  border-color: #000000;
+}
+
+.promo__cta-short {
+  display: none;
+}
+
+.promo__note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 16px;
+  text-align: center;
+  color: #535353;
+}
+
+.promo__tab:focus-visible,
+.promo__close:focus-visible,
+.promo__code:focus-visible,
+.promo__cta:focus-visible {
+  outline: 2px solid #d1411c;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .promo {
+    left: 8px;
+    right: 8px;
+    bottom: 16px;
+  }
+
+  .promo_top {
+    left: 8px;
+    right: 8px;
+    top: 68px;
+    bottom: auto;
+  }
+
+  /* Пока внизу висит окно про cookies, встаём над ним, а не под него. */
+  #modal-cookie.active ~ .promo:not(.promo_top) {
+    bottom: 158px;
+  }
+
+  /* На телефоне карточка стоит над заголовком первого экрана, поэтому она
+     ниже: промокод и кнопка в одну строку, без подписи. */
+  .promo__card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px 8px;
+    width: 100%;
+    max-width: none;
+    padding: 12px 14px 14px;
+    /* Раскрытая карточка не должна закрывать кнопку чата в правом нижнем углу. */
+    margin-bottom: 60px;
+  }
+
+  .promo_top .promo__card {
+    margin-bottom: 0;
+  }
+
+  .promo__head {
+    grid-column: 1 / -1;
+    gap: 12px;
+  }
+
+  .promo__value {
+    font-size: 36px;
+    line-height: 38px;
+  }
+
+  .promo__title {
+    font-size: 17px;
+    line-height: 20px;
+  }
+
+  .promo__subtitle {
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  .promo__code {
+    width: auto;
+    margin: 0;
+    padding: 9px 10px 9px 12px;
+    gap: 8px;
+  }
+
+  .promo__code-value {
+    font-size: 19px;
+    letter-spacing: 0.12em;
+  }
+
+  .promo__code-action-text {
+    display: none;
+  }
+
+  .promo__cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    margin: 0;
+    padding: 12px 8px;
+  }
+
+  .promo__cta-full {
+    display: none;
+  }
+
+  .promo__cta-short {
+    display: inline;
+  }
+
+  .promo__note {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo__tab,
+  .promo__card {
+    transition: none;
+  }
+}

@@ -6,19 +6,20 @@
     <title>Бизнес-отель «Премьер» 4 звезды в центре Краснодара</title>
     <meta name="description"
           content="Бизнес-отель «Премьер» 4 звезды. Конференц зал, спорт зал, ресторанный комплекс, богатый номерной фонд в центре Краснодара.">
-    <link rel="preconnect" href="https://fonts.googleapis.com"/>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
-        rel="stylesheet"
-    />
-    <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&display=swap"
-          rel="stylesheet"/>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
-    <link rel="stylesheet" href="/assets/styles/variables.css"/>
-    <link rel="stylesheet" href="/assets/styles/shared.css"/>
-    <link rel="stylesheet" href="/assets/styles/index.css?a=<?php echo time();?>"/>
-    <link rel="stylesheet" href="/assets/styles/adaptive.css?a=<?php echo time();?>"/>
+    {{-- Шрифты и Swiper лежат на своём сервере: внешние CDN у части провайдеров
+         открываются медленно, а без этих файлов страница не отрисовывается. --}}
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jost-cyrillic.woff2" crossorigin/>
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/playfair-display-cyrillic.woff2" crossorigin/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/fonts/fonts.css') }}"/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/vendor/swiper/swiper-bundle.min.css') }}"/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/styles/variables.css') }}"/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/styles/shared.css') }}"/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/styles/index.css') }}"/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/styles/adaptive.css') }}"/>
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('/assets/styles/promo.css') }}"/>
+    {{-- Первый экран: фон виден до загрузки видео --}}
+    <link rel="preload" as="image" href="/assets/images/intro-image.jpeg"/>
+    <script type="importmap">{!! \App\Support\Assets::importMap('js') !!}</script>
     <title>ПРЕМЬЕР</title>
 
     <link rel="icon" type="image/png" href="./favicon.png"/>
@@ -219,20 +220,24 @@
             <div class="nums-carousel__items-wrapper swiper-wrapper">
                 @foreach($rooms as $room)
                     <div class="nums-carousel__item swiper-slide">
-                        <div class="nums-carousel__item-image-wrapper">
+                        {{-- Сразу грузится только первое фото номера; остальные (data-bg-manual) —
+                             когда гость наводит курсор или касается карточки. См. js/lazy-bg.js --}}
+                        <div class="nums-carousel__item-image-wrapper" data-bg-scope>
                             @foreach($room['images'] as $image)
                                 <div
                                     data-var="{{ $loop->iteration }}"
-                                    class="nums-carousel__item-image-variant @if($loop->iteration == 1) active @endif"
-                                    style="background-image: url({{ $image['url'] }})"
+                                    class="nums-carousel__item-image-variant @if($loop->first) active @endif"
+                                    data-bg="{{ $image['url_large'] }}"
+                                    data-bg-small="{{ $image['url_medium'] }}"
+                                    @unless($loop->first) data-bg-manual @endunless
                                 ></div>
                             @endforeach
                             <div class="nums-carousel__item-minis">
                                 @foreach($room['images'] as $key => $image)
                                     <div
                                         data-var="{{ $loop->iteration }}"
-                                        class="nums-carousel__item-mini-item @if($loop->iteration == 1) active @endif"
-                                        style="background-image: url({{ $image['url'] }})"
+                                        class="nums-carousel__item-mini-item @if($loop->first) active @endif"
+                                        data-bg="{{ $image['url_mini'] }}"
                                     ></div>
                                 @endforeach
                             </div>
@@ -278,7 +283,7 @@
         <div class="advantages-cont">
             <div>
                 <div class="advantages-cont__advantage">
-                    <div style="background-image: url('/assets/images/our-hotel-suits/3.jpg')"></div>
+                    <div data-bg="/assets/images/our-hotel-suits/3.jpg"></div>
                     <span>
               <h4>ДЛЯ ЗНАКОМСТВА С ГОРОДОМ</h4>
               <p>
@@ -288,7 +293,7 @@
             </span>
                 </div>
                 <div class="advantages-cont__advantage">
-                    <div style="background-image: url('/assets/images/our-hotel-suits/1.jpg')"></div>
+                    <div data-bg="/assets/images/our-hotel-suits/1.jpg"></div>
                     <span>
                 <h4>ДЛЯ ДЕЛОВЫХ ВСТРЕЧ</h4>
                 <p>
@@ -298,7 +303,7 @@
               </span>
                 </div>
                 <div class="advantages-cont__advantage">
-                    <div style="background-image: url('/assets/images/our-hotel-suits/2.jpg')"></div>
+                    <div data-bg="/assets/images/our-hotel-suits/2.jpg"></div>
                     <span>
                 <h4>ДЛЯ ОТДЫХА И РАЗВЛЕЧЕНИЙ</h4>
                 <p>
@@ -315,7 +320,7 @@
         <p class="gastronomya-section__description">От ранних завтраков до праздничных банкетов</p>
         <div>
             <div class="gastro-cont">
-                <div class="gastro-cont__image" style="background-image: url('/assets/images/gastronomy/1.jpg')"></div>
+                <div class="gastro-cont__image" data-bg="/assets/images/gastronomy/1.jpg"></div>
                 <h3 class="gastro-cont__title">БАНКЕТНЫЙ ЗАЛ</h3>
                 <span class="line"></span>
                 <p class="gastro-cont__description">
@@ -327,7 +332,7 @@
                 </button>
             </div>
             <div class="gastro-cont">
-                <div class="gastro-cont__image" style="background-image: url('/assets/images/gastronomy/3.jpg')"></div>
+                <div class="gastro-cont__image" data-bg="/assets/images/gastronomy/3.jpg"></div>
                 <h3 class="gastro-cont__title">РЕСТОРАН</h3>
                 <span class="line"></span>
                 <p class="gastro-cont__description">
@@ -343,7 +348,7 @@
                 >
             </div>
             <div class="gastro-cont">
-                <div class="gastro-cont__image" style="background-image: url('/assets/images/gastronomy/2.jpg')"></div>
+                <div class="gastro-cont__image" data-bg="/assets/images/gastronomy/2.jpg"></div>
                 <h3 class="gastro-cont__title">ЗАВТРАКИ</h3>
                 <span class="line"></span>
                 <p class="gastro-cont__description">С 7:00 до 10:30 (по будням) и С 7:30 до 11:00 (по выходным) {{--подаём 2
@@ -455,15 +460,15 @@
                         <div class="events-section__swiper-wrapper swiper-wrapper">
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/small-hall/1.jpg)"
+                                data-bg="/assets/images/conference-hall/small-hall/1.jpg"
                             ></div>
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/small-hall/2.jpg)"
+                                data-bg="/assets/images/conference-hall/small-hall/2.jpg"
                             ></div>
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/small-hall/3.jpg)"
+                                data-bg="/assets/images/conference-hall/small-hall/3.jpg"
                             ></div>
                         </div>
                         <div class="swiper-pagination"></div>
@@ -555,15 +560,15 @@
                         <div class="events-section__swiper-wrapper swiper-wrapper">
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/big-hall/1.jpg)"
+                                data-bg="/assets/images/conference-hall/big-hall/1.jpg"
                             ></div>
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/big-hall/2.jpg)"
+                                data-bg="/assets/images/conference-hall/big-hall/2.jpg"
                             ></div>
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/big-hall/3.jpg)"
+                                data-bg="/assets/images/conference-hall/big-hall/3.jpg"
                             ></div>
                         </div>
                         <div class="swiper-pagination"></div>
@@ -653,15 +658,15 @@
                         <div class="events-section__swiper-wrapper swiper-wrapper">
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/negotiation-room/1.jpg)"
+                                data-bg="/assets/images/conference-hall/negotiation-room/1.jpg"
                             ></div>
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/negotiation-room/2.jpg)"
+                                data-bg="/assets/images/conference-hall/negotiation-room/2.jpg"
                             ></div>
                             <div
                                 class="swiper-slide events-section__swiper-image"
-                                style="background-image: url(/assets/images/conference-hall/negotiation-room/3.jpg)"
+                                data-bg="/assets/images/conference-hall/negotiation-room/3.jpg"
                             ></div>
                         </div>
                         <div class="swiper-pagination"></div>
@@ -712,15 +717,15 @@
                             <div class="swiper-wrapper">
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/basseyn/1.jpg)"
+                                    data-bg="/assets/images/wellness/basseyn/1.jpg"
                                 ></div>
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/basseyn/2.jpg)"
+                                    data-bg="/assets/images/wellness/basseyn/2.jpg"
                                 ></div>
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/basseyn/3.jpg)"
+                                    data-bg="/assets/images/wellness/basseyn/3.jpg"
                                 ></div>
                             </div>
                             <div class="swiper-pagination"></div>
@@ -764,15 +769,15 @@
                             <div class="swiper-wrapper">
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/gym/1.jpg)"
+                                    data-bg="/assets/images/wellness/gym/1.jpg"
                                 ></div>
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/gym/2.jpg)"
+                                    data-bg="/assets/images/wellness/gym/2.jpg"
                                 ></div>
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/gym/3.jpg)"
+                                    data-bg="/assets/images/wellness/gym/3.jpg"
                                 ></div>
                             </div>
                             <div class="swiper-pagination"></div>
@@ -816,15 +821,15 @@
                             <div class="swiper-wrapper">
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/sauna/1.jpg)"
+                                    data-bg="/assets/images/wellness/sauna/1.jpg"
                                 ></div>
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/sauna/2.jpg)"
+                                    data-bg="/assets/images/wellness/sauna/2.jpg"
                                 ></div>
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/sauna/3.jpg)"
+                                    data-bg="/assets/images/wellness/sauna/3.jpg"
                                 ></div>
                             </div>
                             <div class="swiper-pagination"></div>
@@ -868,15 +873,15 @@
                             <div class="swiper-wrapper">
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/solarium/1.jpeg)"
+                                    data-bg="/assets/images/wellness/solarium/1.jpeg"
                                 ></div>
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/solarium/2.jpeg)"
+                                    data-bg="/assets/images/wellness/solarium/2.jpeg"
                                 ></div>
                                 <div
                                     class="wealness-section__accordion-content-image swiper-slide"
-                                    style="background-image: url(/assets/images/wellness/solarium/3.jpeg)"
+                                    data-bg="/assets/images/wellness/solarium/3.jpeg"
                                 ></div>
                             </div>
                             <div class="swiper-pagination"></div>
@@ -893,7 +898,7 @@
             <div class="entertaiments-list">
                 <div class="entertaiment">
                     <h4>СПЕТЬ В КАРАОКЕ</h4>
-                    <div style="background-image: url(/assets/images/entertaiment/1.jpg)"></div>
+                    <div data-bg="/assets/images/entertaiment/1.jpg"></div>
                     <p>
                         Караоке-зал с почасовой арендой оснащён экранами, колонками и микрофонами. В каталоге свыше
                         тысячи популярных
@@ -902,7 +907,7 @@
                 </div>
                 <div class="entertaiment">
                     <h4>ПОИГРАТЬ В БИЛЬЯРД</h4>
-                    <div style="background-image: url(/assets/images/entertaiment/2.jpg)"></div>
+                    <div data-bg="/assets/images/entertaiment/2.jpg"></div>
                     <p>
                         4 стола для профессионалов и любителей игры в русский бильярд. Предоставляем шары, кии и другие
                         аксессуары. Зал
@@ -934,6 +939,8 @@
                     width="100%"
                     height="300"
                     frameborder="0"
+                    loading="lazy"
+                    title="Отель «Премьер» на карте"
                     style="margin-top: 20px"
                 ></iframe>
             </div>
@@ -1500,68 +1507,6 @@
     </div>
 </div>
 
-<div class="modal modal-promokod_top" id="modal-promokod" data-promokod="PREMIER">
-    <div class="modal-promokod__title-cont">
-        <div class="modal-promokod__title">
-            <img
-                class="modal-promokod__title-icon"
-                src="/assets/images/party-popper-logo.png"
-                alt=""
-            />
-            <h2>Скидка 7% по промокоду</h2>
-        </div>
-        <svg
-            class="modal__close"
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-        >
-            <path
-                d="M3 17L17 3M3 3L17 17"
-                stroke="#ADAAA9"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-            />
-        </svg>
-    </div>
-
-    <p class="modal-promokod__description">
-        Забронируйте номер и получите <span>скидку 7%</span> по промокоду:
-    </p>
-
-    <div class="modal-promokod__premier">
-        <p>PREMIER</p>
-        <button class="modal-promokod__copy" type="button" aria-label="Скопировать промокод">
-            <svg
-                class="modal-promokod__copy-icon"
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-            >
-                <rect x="5.7" y="5.7" width="8.6" height="8.6" rx="2" stroke="currentColor" stroke-width="1.4"/>
-                <path
-                    d="M10.3 3.5v-1a1 1 0 0 0-1-1h-6.8a1 1 0 0 0-1 1v6.8a1 1 0 0 0 1 1h1"
-                    stroke="currentColor"
-                    stroke-width="1.4"
-                    stroke-linecap="round"
-                />
-            </svg>
-            <span class="modal-promokod__copy-text">Копировать</span>
-        </button>
-    </div>
-
-    <a class="btn-primary modal-promokod__cta" href="/booking?promo-code-plain=PREMIER">
-        Забронировать со скидкой
-    </a>
-
-    <p class="modal-promokod__additional">По этой кнопке промокод применится автоматически.</p>
-</div>
-
 <div class="modal" id="modal-cookie">
     <svg class="modal__close" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M3 17L17 3M3 3L17 17" stroke="#ADAAA9" stroke-width="1.5" stroke-linecap="round"
@@ -1571,9 +1516,12 @@
     <button class="modal-cookie__btn-ok btn-primary">Хорошо</button>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script src="/js/lib/imask.js"></script>
-<script src="/js/index.js?{{ time() }}" type="module"></script>
+{{-- После окна cookies: стили поднимают промо над ним через соседний селектор --}}
+@include('partials.promo', ['position' => 'top'])
+
+<script src="{{ \App\Support\Assets::url('/assets/vendor/swiper/swiper-bundle.min.js') }}" defer></script>
+<script src="{{ \App\Support\Assets::url('/js/lib/imask.js') }}" defer></script>
+<script src="{{ \App\Support\Assets::url('/js/index.js') }}" type="module"></script>
 
 <!-- calltouch -->
 <script>

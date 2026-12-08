@@ -630,71 +630,11 @@
     /* top: 50%; */
     /* transform: translate(-50%, -50%); */
   }
-  /* #modal-promokod {
-		width: calc(100% - 32px);
-	} */
 }
 
 @media (max-width: 360px) {
   .modal > h1 {
     max-width: 280px;
-  }
-}
-
-/* modal promokod */
-
-/* На мобильных промокод — компактная карточка у нижнего края. Отступ снизу
-   оставлен под кнопку чата. */
-@media (max-width: 768px) {
-  #modal-promokod {
-    position: fixed;
-    left: 8px;
-    right: 8px;
-    bottom: 76px;
-    top: auto;
-    transform: none;
-    width: auto !important;
-    max-width: none;
-    gap: 10px;
-    padding: 14px 16px;
-    border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-  }
-  /* На главной низ экрана занят формой поиска, поэтому карточка встаёт
-     в свободное место под шапкой. */
-  #modal-promokod.modal-promokod_top {
-    top: 68px;
-    bottom: auto;
-  }
-  #modal-promokod.modal_too-tall {
-    transform: none;
-  }
-  /* Заголовок уже сообщает о скидке — абзац только съедает высоту. */
-  .modal-promokod__description {
-    display: none;
-  }
-  .modal-promokod__additional {
-    width: 100%;
-    font-size: 13px;
-    line-height: 16px;
-  }
-  .modal-promokod__premier {
-    padding: 6px 12px;
-  }
-  .modal-promokod__premier p {
-    font-size: 24px;
-  }
-}
-
-@media (max-width: 360px) {
-  .modal-promokod__title-cont h2 {
-    font-size: 16px;
-  }
-  .modal-promokod__premier p {
-    font-size: 22px;
-  }
-  .modal-promokod__copy-text {
-    display: none;
   }
 }
 

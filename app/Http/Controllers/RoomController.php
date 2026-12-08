@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Room;
+use App\Support\Thumbnail;
 
 class RoomController
 {
@@ -10,6 +11,14 @@ class RoomController
     {
         $rooms = Room::query()->with(['previewProperties', 'previewImages'])->orderBy('rank')->get();
         $data = [];
+
+        Thumbnail::generateWithin(
+            $rooms->flatMap(fn (Room $room) => $room->previewImages)
+                ->map(fn ($image) => $image->path . $image->name . '.' . $image->extension)
+                ->unique()
+                ->all(),
+            2.0
+        );
 
         foreach ($rooms as $room) {
             $previewProperties = $room->previewProperties;
@@ -29,13 +38,18 @@ class RoomController
             $i = 0;
             if ($previewImages) {
                 foreach ($previewImages as $image) {
+                    $path = $image->path . $image->name . '.' . $image->extension;
+
                     $images[] = [
                         'id' => $image->id,
                         'name' => $image->name,
                         'original_name' => $image->original_name,
                         'extension' => $image->extension,
                         'size' => $image->size,
-                        'url' => '/storage/' . $image->path . $image->name . '.' . $image->extension,
+                        'url' => '/storage/' . $path,
+                        'url_large' => Thumbnail::url($path, Thumbnail::LARGE),
+                        'url_medium' => Thumbnail::url($path, Thumbnail::MEDIUM),
+                        'url_mini' => Thumbnail::url($path, Thumbnail::MINI),
                         'is_main' => $i == 0,
                     ];
 
